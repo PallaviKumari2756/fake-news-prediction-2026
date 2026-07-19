@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerifyAI - Advanced Fake News Detector</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glows -->
+    <div class="glow-bg">
+        <div class="glow-sphere glow-sphere-1"></div>
+        <div class="glow-sphere glow-sphere-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">Verify<span class="gradient-text">AI</span></span>
+            </div>
+            <div class="status-indicator" id="backendStatus">
+                <span class="status-dot dot-yellow"></span>
+                <span class="status-text">Connecting to AI engine...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <section class="hero">
+                <h1 class="hero-title">Uncover the Truth with <span class="gradient-text">Machine Learning</span></h1>
+                <p class="hero-subtitle">Paste any news article below. Our trained model will analyze linguistic patterns, vocabulary context, and structural markers to evaluate its credibility.</p>
+            </section>
+
+            <div class="app-grid">
+                <!-- Input Panel -->
+                <div class="glass-card input-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-regular fa-file-lines header-icon"></i> News Article Analysis</h2>
+                        <span class="word-count" id="wordCount">0 words</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="articleTitle">Article Title <span class="label-optional">(Optional, but improves accuracy)</span></label>
+                        <input type="text" id="articleTitle" placeholder="Enter the headline or title of the article..." autocomplete="off">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="articleText">Article Content</label>
+                        <textarea id="articleText" placeholder="Paste the full body text of the news article here..." rows="10" required></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <div class="presets">
+                            <span class="preset-label">Test Presets:</span>
+                            <button type="button" class="preset-btn btn-real" id="presetReal"><i class="fa-regular fa-circle-check"></i> Real News</button>
+                            <button type="button" class="preset-btn btn-fake" id="presetFake"><i class="fa-solid fa-triangle-exclamation"></i> Fake News</button>
+                        </div>
+                        <button type="button" class="btn-primary" id="analyzeBtn">
+                            <span class="btn-content">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Article
+                            </span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+                    
+                    <div class="warning-banner hidden" id="modelWarning">
+                        <i class="fa-solid fa-triangle-exclamation warning-icon"></i>
+                        <div class="warning-text">
+                            <strong>Training Required:</strong> The AI model is not trained yet. Run the training script in the backend folder first: <code>python backend/train.py</code>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Panel (Hidden by default until search) -->
+                <div class="glass-card output-panel idly-state" id="outputPanel">
+                    <!-- Idle State -->
+                    <div class="idle-content" id="idleContent">
+                        <div class="idle-icon-wrapper">
+                            <i class="fa-solid fa-brain-circuit brain-icon"></i>
+                        </div>
+                        <h3>Awaiting Analysis</h3>
+                        <p>Input an article and click "Analyze Article" to run our classifier model.</p>
+                    </div>
+
+                    <!-- Result State -->
+                    <div class="result-content hidden" id="resultContent">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-square-poll-horizontal header-icon"></i> Analysis Result</h2>
+                            <button type="button" class="btn-icon" id="clearBtn" title="Clear results"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+
+                        <!-- Verdict Badge -->
+                        <div class="verdict-section">
+                            <div class="verdict-badge" id="verdictBadge">
+                                <span class="verdict-label">VERDICT</span>
+                                <span class="verdict-value" id="verdictValue">REAL NEWS</span>
+                            </div>
+                        </div>
+
+                        <!-- Gauge/Confidence Section -->
+                        <div class="gauge-container">
+                            <div class="radial-gauge">
+                                <svg class="progress-ring" width="160" height="160">
+                                    <circle class="progress-ring__circle-bg" stroke="#1f293d" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                    <circle class="progress-ring__circle" id="confidenceRing" stroke="#10b981" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                </svg>
+                                <div class="gauge-text">
+                                    <span class="gauge-value" id="confidenceValue">0%</span>
+                                    <span class="gauge-label">Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bars for Probabilities -->
+                        <div class="metrics-section">
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>Likelihood of REAL</span>
+                                    <span id="probRealValue">0%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill fill-real" id="probRealBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>Likelihood of FAKE</span>
+                                    <span id="probFakeValue">0%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill fill-fake" id="probFakeBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explanatory Text -->
+                        <div class="explanation-box" id="explanationBox">
+                            <p id="explanationText">Our model processed the lexical patterns and structure of the text. It has calculated a high probability that the contents align with verified real-world events.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>VerifyAI &copy; 2026. Made with Python (Flask + Scikit-Learn) & Vanilla Web Standards.</p>
+        </footer>
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+</body>
+</html>
