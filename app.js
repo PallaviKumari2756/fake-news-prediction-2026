@@ -1,5 +1,5 @@
 // Backend API Configuration
-const API_BASE_URL = 'https://fake-news-prediction-2026.onrender.com/api/predict';
+const API_BASE_URL = 'https://fake-news-prediction-2026.onrender.com/api';
 
 // DOM Elements
 const backendStatus = document.getElementById('backendStatus');
